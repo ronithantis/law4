@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחקון: אתם צוות החקירה – איזו רשות מטפלת?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Heebo for modern Hebrew look -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: radial-gradient(circle at center, #1b2436 0%, #0c0f17 100%);
+        }
+        .gold-glow {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
+        }
+        .gold-glow-hover:hover {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+        }
+        .correct-glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+            border-color: #10b981 !important;
+        }
+        .incorrect-glow {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+            border-color: #ef4444 !important;
+        }
+        /* Custom styling for realistic wax seals */
+        .wax-seal {
+            background: linear-gradient(135deg, #ffe082 0%, #ffb300 50%, #b58000 100%);
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.6),
+                inset 0 -2px 4px rgba(0,0,0,0.4),
+                0 4px 6px rgba(0,0,0,0.3);
+            text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.3);
+            border: 2px solid #ffd54f;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-amber-500/20 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">⚖️</span>
+                <h1 class="text-lg md:text-xl font-bold bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent">
+                    אתם צוות החקירה – איזו רשות מטפלת?
+                </h1>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Sound control -->
+                <button id="soundToggle" onclick="toggleMute()" class="p-2 rounded-full bg-slate-800 border border-slate-700 hover:border-amber-500/50 transition-colors text-amber-400" title="השתק/הפעל צלילים">
+                    <svg id="soundIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 11-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.414 0A5.982 5.982 0 0115 10a5.982 5.982 0 01-1.757 4.243 1 1 0 11-1.414-1.414A3.982 3.982 0 0013 10a3.982 3.982 0 00-1.172-2.828 1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <!-- Score Display -->
+                <div class="bg-slate-800/80 border border-amber-500/30 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold flex items-center gap-2">
+                    <span class="text-amber-400">ניקוד:</span>
+                    <span id="scoreDisplay" class="text-white font-bold">0</span>
+                    <span class="text-slate-500">|</span>
+                    <span class="text-amber-400">רצף:</span>
+                    <span id="streakDisplay" class="text-white font-bold">0 🔥</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Area -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center items-center">
+        
+        <!-- Intro Screen (Displayed first) -->
+        <div id="introScreen" class="w-full max-w-2xl bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 md:p-8 gold-glow text-center space-y-6 transition-all duration-300">
+            <div class="text-5xl md:text-6xl mb-2">🕵️‍♂️🔎</div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-amber-400">ברוכים הבאים למפקדת החקירות של רשויות השלטון!</h2>
+            <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+                מדינת ישראל מתנהלת באמצעות עיקרון חשוב שנקרא <span class="text-amber-300 font-bold">"הפרדת רשויות"</span>. 
+                כדי שאף גורם לא ירכז כוח מוחלט בידיו, חילקנו את סמכויות השלטון לשלוש רשויות שונות. 
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-right text-xs md:text-sm mt-4">
+                <div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+                    <h4 class="font-bold text-amber-300 mb-1">🔨 הרשות המחוקקת (הכנסת)</h4>
+                    <p class="text-slate-400">הנציגים שלנו יוצרים, משנים ומחוקקים את חוקי המדינה.</p>
+                </div>
+                <div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+                    <h4 class="font-bold text-amber-300 mb-1">🛡️ הרשות המבצעת (הממשלה)</h4>
+                    <p class="text-slate-400">אחראית לבצע את החוקים בשטח, לנהל את המשרדים, המשטרה והפקחים.</p>
+                </div>
+                <div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+                    <h4 class="font-bold text-amber-300 mb-1">⚖️ הרשות השופטת (בתי המשפט)</h4>
+                    <p class="text-slate-400">מפרשת את החוק, פותרת סכסוכים ומענישה את מי שעובר על החוקים.</p>
+                </div>
+            </div>
+
+            <p class="text-amber-200 font-medium text-sm">
+                לפניכם 20 מקרי חקירה אמיתיים ומעניינים. עליכם להחליט: איזה רשות מטפלת בכל מקרה?
+            </p>
+
+            <button onclick="startGame()" class="w-full md:w-auto px-10 py-4 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 font-bold text-lg rounded-xl shadow-lg hover:shadow-yellow-500/20 transform hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                בואו נתחיל בחקירה! 🚀
+            </button>
+        </div>
+
+        <!-- Gameplay Container (Initially Hidden) -->
+        <div id="gameContainer" class="w-full hidden space-y-6">
+            
+            <!-- Question Progress and Indicator -->
+            <div class="w-full max-w-4xl mx-auto flex flex-col gap-2">
+                <div class="flex justify-between items-center text-xs md:text-sm text-slate-400 px-1">
+                    <span>מקרה חקירה מספר <span id="currentNum" class="text-amber-400 font-bold">1</span> מתוך 20</span>
+                    <span id="streakBadge" class="hidden bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold animate-pulse">רצף מעולה! 🔥</span>
+                </div>
+                <!-- Progress bar -->
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300" style="width: 5%;"></div>
+                </div>
+                <!-- Mini map dots (wrapped for 20 elements on mobile) -->
+                <div id="dotsContainer" class="flex flex-wrap gap-1.5 justify-center mt-1 max-w-xl mx-auto"></div>
+            </div>
+
+            <!-- Scenario Card (The Mystery) -->
+            <div id="scenarioCard" class="w-full max-w-3xl mx-auto bg-slate-900/90 border-2 border-amber-500/30 rounded-2xl p-6 md:p-8 gold-glow relative overflow-hidden transition-all duration-300">
+                <div class="absolute -top-12 -left-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl"></div>
+                
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl" id="scenarioEmoji">🔍</span>
+                    <span class="text-xs uppercase tracking-widest text-amber-500 font-bold">תיק חקירה פעיל</span>
+                </div>
+                
+                <p id="scenarioText" class="text-lg md:text-xl lg:text-2xl font-bold text-slate-100 leading-relaxed text-right min-h-[80px]">
+                    טוען את תרחיש החקירה הבא...
+                </p>
+            </div>
+
+            <!-- The Three Choices (Direct visual styling from slide) -->
+            <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                
+                <!-- Option A: Executive -->
+                <button onclick="checkAnswer('executive')" id="btn-executive" class="option-btn group text-right relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between items-center min-h-[220px] transition-all duration-300 transform hover:-translate-y-2 hover:border-amber-500/50 gold-glow-hover active:scale-98">
+                    <div class="w-full text-slate-400 text-sm group-hover:text-amber-300 transition-colors">
+                        אחראית על יישום חוקים, אכיפה בפועל, וניהול השירותים והמשאבים הציבוריים בשטח.
+                    </div>
+                    
+                    <!-- Wax Seal Representation -->
+                    <div class="mt-8 wax-seal text-[#3d2600] font-extrabold py-3 px-6 rounded-2xl transform -rotate-3 select-none flex items-center justify-center min-w-[180px]">
+                        <span class="text-base tracking-wider">הרשות המבצעת</span>
+                    </div>
+                </button>
+
+                <!-- Option B: Legislative -->
+                <button onclick="checkAnswer('legislative')" id="btn-legislative" class="option-btn group text-right relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between items-center min-h-[220px] transition-all duration-300 transform hover:-translate-y-2 hover:border-amber-500/50 gold-glow-hover active:scale-98">
+                    <div class="w-full text-slate-400 text-sm group-hover:text-amber-300 transition-colors">
+                        הפרלמנט (הכנסת) המייצג את קול העם, אחראי על יצירה, שינוי וביטול של חוקי המדינה.
+                    </div>
+                    
+                    <!-- Wax Seal Representation -->
+                    <div class="mt-8 wax-seal text-[#3d2600] font-extrabold py-3 px-6 rounded-2xl transform rotate-2 select-none flex items-center justify-center min-w-[180px]">
+                        <span class="text-base tracking-wider">הרשות המחוקקת</span>
+                    </div>
+                </button>
+
+                <!-- Option C: Judicial -->
+                <button onclick="checkAnswer('judicial')" id="btn-judicial" class="option-btn group text-right relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between items-center min-h-[220px] transition-all duration-300 transform hover:-translate-y-2 hover:border-amber-500/50 gold-glow-hover active:scale-98">
+                    <div class="w-full text-slate-400 text-sm group-hover:text-amber-300 transition-colors">
+                        מערכת בתי המשפט, המופקדת על פירוש החוק, יישוב סכסוכים ושפיטה של עוברי חוק.
+                    </div>
+                    
+                    <!-- Wax Seal Representation -->
+                    <div class="mt-8 wax-seal text-[#3d2600] font-extrabold py-3 px-6 rounded-2xl transform -rotate-1 select-none flex items-center justify-center min-w-[180px]">
+                        <span class="text-base tracking-wider">הרשות השופטת</span>
+                    </div>
+                </button>
+
+            </div>
+
+            <!-- Interactive feedback overlay/drawer (hidden until selected) -->
+            <div id="feedbackBox" class="w-full max-w-3xl mx-auto hidden bg-slate-900 border-2 rounded-2xl p-6 transition-all duration-300">
+                <div class="flex items-start gap-4">
+                    <div id="feedbackIcon" class="text-4xl p-2 rounded-full">🎉</div>
+                    <div class="flex-grow space-y-2 text-right">
+                        <h4 id="feedbackTitle" class="text-lg font-bold">תשובה מעולה!</h4>
+                        <p id="feedbackText" class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            הסבר מעולה ומעשיר כאן.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button id="nextBtn" onclick="nextQuestion()" class="px-8 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg transform hover:scale-102 transition-all">
+                        המקרה הבא 👈
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- End Screen / Summary (Initially Hidden) -->
+        <div id="endScreen" class="w-full max-w-2xl bg-slate-900/90 border-2 border-amber-500/30 rounded-2xl p-6 md:p-8 gold-glow text-center space-y-6 hidden">
+            <div id="trophyEmoji" class="text-6xl animate-bounce">🏆</div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-amber-400">החקירה הושלמה בהצלחה!</h2>
+            
+            <p class="text-slate-300 text-lg">
+                סיימתם לפענח את כל 20 תיקי החקירה של רשויות המדינה. בואו נראה איך תיפקדתם כחוקרים:
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-md mx-auto py-4">
+                <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl">
+                    <span class="block text-slate-400 text-xs">ציון סופי</span>
+                    <span id="finalScore" class="text-2xl font-black text-amber-400">200</span>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl">
+                    <span class="block text-slate-400 text-xs">תשובות נכונות</span>
+                    <span id="finalAccuracy" class="text-2xl font-black text-green-400">20/20</span>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl col-span-2 md:col-span-1">
+                    <span class="block text-slate-400 text-xs">דרגת חקירה</span>
+                    <span id="investigatorRank" class="text-sm font-bold text-blue-400">שופט/ת עליון/ה!</span>
+                </div>
+            </div>
+
+            <!-- Educational feedback based on score -->
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 text-right max-w-xl mx-auto">
+                <h4 class="font-bold text-amber-300 mb-1">סיכום המפקד הראשי:</h4>
+                <p id="rankFeedbackText" class="text-xs md:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                <button onclick="restartGame()" class="px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold rounded-xl transform transition hover:-translate-y-0.5 shadow-md">
+                    חקירה חדשה (התחל מחדש) 🔄
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-800 bg-slate-950/40">
+        <p>מיועד לשיעור אזרחות חווייתי בנושא "רשויות השלטון במדינת ישראל" | גילאי 13+</p>
+    </footer>
+
+    <!-- JavaScript Game Logic -->
+    <script>
+        // Web Audio API Sound generator to make game interactive without external files
+        let isMuted = false;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                // Ensure audio context is running
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                if (type === 'correct') {
+                    // Ascending cheerful sound
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    
+                    const now = audioCtx.currentTime;
+                    osc.frequency.setValueAtTime(440, now); // A4
+                    osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
+                    osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
+                    osc.frequency.setValueAtTime(880, now + 0.3); // A5
+                    
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } else if (type === 'incorrect') {
+                    // Low buzzer slide down
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sawtooth';
+                    
+                    const now = audioCtx.currentTime;
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                    
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'win') {
+                    // Fanfare
+                    const now = audioCtx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + (idx * 0.12));
+                        gain.gain.setValueAtTime(0.15, now + (idx * 0.12));
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.12) + 0.4);
+                        osc.start(now + (idx * 0.12));
+                        osc.stop(now + (idx * 0.12) + 0.4);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio not supported or blocked by policy", e);
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('soundToggle');
+            if (isMuted) {
+                icon.innerHTML = `<path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM12.293 7.293a1 1 0 011.414 0L15 8.586l1.293-1.293a1 1 0 111.414 1.414L16.414 10l1.293 1.293a1 1 0 01-1.414 1.414L15 11.414l-1.293 1.293a1 1 0 01-1.414-1.414L13.586 10l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd" />`;
+                btn.classList.remove('text-amber-400');
+                btn.classList.add('text-slate-500');
+            } else {
+                icon.innerHTML = `<path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 11-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.414 0A5.982 5.982 0 0115 10a5.982 5.982 0 01-1.757 4.243 1 1 0 11-1.414-1.414A3.982 3.982 0 0013 10a3.982 3.982 0 00-1.172-2.828 1 1 0 010-1.414z" clip-rule="evenodd" />`;
+                btn.classList.add('text-amber-400');
+                btn.classList.remove('text-slate-500');
+            }
+        }
+
+        // 20 Relatable, high-quality, Israeli-civic, legal & school-analogy scenarios
+        const scenarios = [
+            {
+                id: 1,
+                emoji: "🏖️",
+                text: "מדינה מחליטה לשמור על החופים שלה: חברי פרלמנט מציעים ומאשרים חוק חדש לגמרי האוסר לחלוטין על שימוש בכלים חד-פעמיים בחופי הים של ישראל.",
+                answer: "legislative",
+                explanation: "חקיקת חוקים חדשים לכלל המדינה היא סמכותה הבלעדית של הכנסת – הרשות המחוקקת. חברי הכנסת מציעים הצעות חוק ומצביעים עליהן בשלוש קריאות."
+            },
+            {
+                id: 2,
+                emoji: "🚔",
+                text: "שוטרי תנועה בכביש מהיר עוצרים נהג שנסע במהירות מופרזת של 140 קמ\"ש ורושמים לו במקום דו\"ח וקנס כספי גבוה.",
+                answer: "executive",
+                explanation: "המשטרה והפקחים הם זרוע הביצוע של המדינה. הם שייכים למשרד לביטחון לאומי (חלק מהממשלה – הרשות המבצעת) ותפקידם לאכוף את החוקים שחוקקה הכנסת."
+            },
+            {
+                id: 3,
+                emoji: "🏡",
+                text: "שני שכנים מתווכחים כבר שנה למי שייך עץ הלימון הענק שגדל בדיוק על הגבול שבין החצרות שלהם, ומחליטים לפנות לגורם רשמי שיכריע בסכסוך לפי החוק.",
+                answer: "judicial",
+                explanation: "בית המשפט (הרשות השופטת) מוסמך לפסוק בסכסוכים אזרחיים בין אדם לחברו על פי חוקי המדינה ולעשות צדק המבוסס על ראיות."
+            },
+            {
+                id: 4,
+                emoji: "🛣️",
+                text: "משרד התחבורה מחליט לסלול כביש מהיר חדש שיחבר את הגליל למרכז הארץ, ומקצה לכך תקציב ענק של מיליארדי שקלים.",
+                answer: "executive",
+                explanation: "הממשלה ומשרדיה (כמו משרד התחבורה, החינוך, הבריאות) הם הרשות המבצעת. תפקידם לנהל את המדינה בפועל, להוציא לפועל פרויקטים ציבוריים ולנהל את התקציב."
+            },
+            {
+                id: 5,
+                emoji: "🎒",
+                text: "האנלוגיה הבית-ספרית: מועצת התלמידים והנהלת בית הספר מתכנסות יחד כדי לקבוע תקנון משמעת חדש שקובע מה מותר ומה אסור לעשות בהפסקות.",
+                answer: "legislative",
+                explanation: "מצוין! קביעת הכללים, התקנות וה'חוקים' (בדומה לתקנון בית ספרי) מקבילה לפעולת הכנסת – הרשות המחוקקת שמגדירה את חוקי המשחק עבור כולם."
+            },
+            {
+                id: 6,
+                emoji: "👩‍⚖️",
+                text: "שופט בבית המשפט בוחן צילומי אבטחה וטביעות אצבע ומחליט לגזור חצי שנת עבודות שירות על אדם שהורשע בפריצה לחנות.",
+                answer: "judicial",
+                explanation: "קביעת האשמה וענישת אזרחים שעברו על החוק היא תפקידה של הרשות השופטת (בתי המשפט והשופטים), שפועלת באופן עצמאי וניטרלי."
+            },
+            {
+                id: 7,
+                emoji: "🐾",
+                text: "פקחי משרד החקלאות פושטים על מחסן מוזנח, מחרימים עשרות כלבים שסבלו מהזנחה קשה ומעבירים אותם לטיפול רפואי ולשיקום.",
+                answer: "executive",
+                explanation: "משרדי הממשלה והמפקחים מטעמם עושים שימוש בכוח המבצע שלהם בשטח כדי ליישם את חוק צער בעלי חיים. זוהי פעולה קלאסית של הרשות המבצעת."
+            },
+            {
+                id: 8,
+                emoji: "📜",
+                text: "בית המשפט העליון דן בעתירה של אזרחים ומחליט לבטל צו של שר בממשלה מפני שהוא פוגע קשות בזכויות יסוד כמו חופש העיסוק והזכות לקניין.",
+                answer: "judicial",
+                explanation: "מדהים! בית המשפט העליון (בשבתו כבג\"ץ - בית משפט גבוה לצדק) משמש כרשות השופטת המפקחת על הרשות המבצעת והמחוקקת כדי להגן על זכויות האזרח."
+            },
+            {
+                id: 9,
+                emoji: "🛑",
+                text: "שרת התחבורה וראש הממשלה חותמים על תקנה חדשה שמחייבת התקנת מערכת התרעה מפני שכחת ילדים בכל רכב הסעות בארץ.",
+                answer: "executive",
+                explanation: "למרות שמדובר בסוג של 'קביעת כלל', חקיקת משנה ותקנות ביצוע נעשות על ידי שרים בממשלה (הרשות המבצעת) כדי להוציא את חוקי היסוד של הכנסת לפועל."
+            },
+            {
+                id: 10,
+                emoji: "⚖️",
+                text: "האנלוגיה הבית-ספרית: ועדת בירור מיוחדת של בית הספר מתכנסת להקשיב לשני תלמידים שרבו בהפסקה, שומעת עדויות ומחליטה על עונש חינוכי הוגן לשניהם.",
+                answer: "judicial",
+                explanation: "שמיעת שני צדדים, בחינת הראיות (עדויות התלמידים) והכרעה הוגנת לגבי עונש או השלמה מקבילה לתפקידה של מערכת המשפט – הרשות השופטת."
+            },
+            {
+                id: 11,
+                emoji: "💥",
+                text: "רכב עובר באור אדום וגורם לתאונת דרכים בצומת. בוחני התנועה של המשטרה מגיעים מייד, אוספים ממצאים מהכביש ורושמים דו\"ח חקירה פלילי.",
+                answer: "executive",
+                explanation: "חוקרי המשטרה והתנועה בשטח אוספים ראיות ומנהלים חקירות פליליות. המשטרה שייכת לרשות המבצעת ותפקידה לאכוף את חוקי התעבורה הכתובים."
+            },
+            {
+                id: 12,
+                emoji: "💰",
+                text: "השופט בבית משפט השלום מקשיב לעדויות השוטרים והנאשם, קובע כי הנאשם אשם בגניבה, וגוזר עליו מאסר בפועל ותשלום פיצויים לקורבן.",
+                answer: "judicial",
+                explanation: "קביעת אשמתו של אדם בסעיפי אישום (כמו גניבה או פריצה) וגזירת העונש המתאים על פי חוק נעשות אך ורק על ידי הרשות השופטת (בתי המשפט)."
+            },
+            {
+                id: 13,
+                emoji: "🛴",
+                text: "מועצת עיריית תל אביב-יפו מתכנסת ומאשרת 'חוק עזר עירוני' חדש, האוסר על רכיבה על קורקינטים חשמליים על גבי מדרכות הולכי הרגל.",
+                answer: "legislative",
+                explanation: "מצוין! חוקי עזר עירוניים הם חקיקה מקומית. הכנסת מאצילה סמכות לרשויות המקומיות לפעול כ'מיני-פרלמנט' (רשות מחוקקת מקומית) ולקבוע כללים מחייבים לעיר."
+            },
+            {
+                id: 14,
+                emoji: "🏭",
+                text: "מפעל תעשייתי גדול מזרים שפכים מזוהמים לנחל מקומי. מפקחי המשרד להגנת הסביבה פושטים על המפעל, רושמים לו קנס ענק ומורים על השבתת המפעל.",
+                answer: "executive",
+                explanation: "המשרד להגנת הסביבה ומפקחיו הם זרוע ביצועית של הממשלה (הרשות המבצעת). תפקידם לפקח בשטח, לבדוק עמידה בתקנים ולהטיל סנקציות על מפרי החוק."
+            },
+            {
+                id: 15,
+                emoji: "🧸",
+                text: "האנלוגיה הבית-ספרית: מנהל בית הספר וצוות המזכירות מקבלים תקציב ומחליטים לרכוש פופים צבעוניים וארון ספרים חדש לפינת הקריאה של שכבת ח'.",
+                answer: "executive",
+                explanation: "ניהול משאבים, חלוקת תקציבים קיימים וביצוע רכש הם פעולות ביצועיות מובהקות. זהו המקבילה הבית-ספרית לניהול המדינה על ידי הרשות המבצעת."
+            },
+            {
+                id: 16,
+                emoji: "🎵",
+                text: "זמרת מפורסמת מגלה שחברה מסחרית השתמשה בשיר המקור שלה בפרסומת ללא אישור. היא מגישה תביעה כספית על חצי מיליון שקלים נגד החברה בגין הפרת זכויות יוצרים.",
+                answer: "judicial",
+                explanation: "כשיש סכסוך אזרחי או מחלוקת משפטית לגבי זכויות יוצרים, בעלות או כספים – השופטים בבית המשפט (הרשות השופטת) מפרשים את החוק ומכריעים מי צודק."
+            },
+            {
+                id: 17,
+                emoji: "🗓️",
+                text: "קבוצת חברי כנסת מציעה הצעת חוק חדשה לקביעת יום לאומי רשמי להוקרת בני נוער מתנדבים, כולל אישור תקציבי לטקסים ממלכתיים.",
+                answer: "legislative",
+                explanation: "קביעת ימים לאומיים, חגים וחוקים חדשים למדינת ישראל היא בסמכותה הבלעדית של הכנסת – הרשות המחוקקת שמייצגת את העדפות הציבור."
+            },
+            {
+                id: 18,
+                emoji: "🛡️",
+                text: "בעקבות מצב חירום בטחוני, שר הביטחון והממשלה מאשרים תקנות חירום זמניות המגבילות את התנועה באזור הגבול כדי להגן על חיי התושבים.",
+                answer: "executive",
+                explanation: "הרשות המבצעת (הממשלה והשרים) מופקדת על ניהול מצבי חירום וביטחון שוטף. חוקי המדינה מאפשרים להם להתקין תקנות לשעת חירום על מנת לפעול במהירות."
+            },
+            {
+                id: 19,
+                emoji: "🎧",
+                text: "תלמיד קנה אוזניות יקרות שהתקלקלו לאחר יומיים. החנות מסרבת לתקן אותן. הוא והוריו פונים לבית המשפט לתביעות קטנות כדי לחייב את החנות להחזיר את כספם.",
+                answer: "judicial",
+                explanation: "בית המשפט לתביעות קטנות הוא חלק ממערכת בתי המשפט (הרשות השופטת). הוא נועד לאפשר לאזרחים לפתור סכסוכים צרכניים יומיומיים בצורה מהירה והוגנת."
+            },
+            {
+                id: 20,
+                emoji: "📈",
+                text: "בעקבות התייקרות מחירים במשק, מליאת הכנסת מצביעה ברוב קולות ומאשרת לתקן את חוק הנוער העובד ולהעלות באופן קבוע את שכר המינימום לבני נוער עובדים.",
+                answer: "legislative",
+                explanation: "שינוי של חוקי העבודה והרווחה (כולל קביעת שכר מינימום קבוע בחוק) נעשה רק באמצעות תהליך חקיקה דמוקרטי בכנסת – הרשות המחוקקת."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let streak = 0;
+        let answersHistory = []; // Track correct/incorrect for mini map dots
+        let hasAnsweredCurrent = false;
+
+        // Initialize Mini Map Progress Dots
+        function buildProgressDots() {
+            const container = document.getElementById('dotsContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < scenarios.length; i++) {
+                const dot = document.createElement('div');
+                dot.id = `dot-${i}`;
+                dot.className = `w-4 h-4 rounded-full bg-slate-800 border border-slate-700 transition-all duration-300`;
+                container.appendChild(dot);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('introScreen').classList.add('hidden');
+            document.getElementById('gameContainer').classList.remove('hidden');
+            
+            // Reset Stats
+            currentQuestionIdx = 0;
+            score = 0;
+            streak = 0;
+            answersHistory = [];
+            hasAnsweredCurrent = false;
+            
+            updateScoreUI();
+            buildProgressDots();
+            loadQuestion(currentQuestionIdx);
+        }
+
+        function loadQuestion(idx) {
+            hasAnsweredCurrent = false;
+            const scenario = scenarios[idx];
+            
+            // Progress Update
+            document.getElementById('currentNum').innerText = idx + 1;
+            const progressPercent = ((idx + 1) / scenarios.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            
+            // Scenario Update
+            document.getElementById('scenarioEmoji').innerText = scenario.emoji;
+            document.getElementById('scenarioText').innerText = scenario.text;
+            
+            // Reset Button States
+            const options = ['executive', 'legislative', 'judicial'];
+            options.forEach(opt => {
+                const btn = document.getElementById(`btn-${opt}`);
+                btn.className = "option-btn group text-right relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between items-center min-h-[220px] transition-all duration-300 transform hover:-translate-y-2 hover:border-amber-500/50 gold-glow-hover active:scale-98 cursor-pointer";
+                btn.disabled = false;
+            });
+
+            // Update mini dots classes
+            for (let i = 0; i < scenarios.length; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === idx) {
+                    dot.className = `w-4 h-4 rounded-full bg-slate-900 border-2 border-amber-400 scale-125 transition-all duration-300`;
+                } else if (answersHistory[i] === true) {
+                    dot.className = `w-4 h-4 rounded-full bg-green-500 border border-green-600 transition-all duration-300`;
+                } else if (answersHistory[i] === false) {
+                    dot.className = `w-4 h-4 rounded-full bg-red-500 border border-red-600 transition-all duration-300`;
+                } else {
+                    dot.className = `w-4 h-4 rounded-full bg-slate-800 border border-slate-700 transition-all duration-300`;
+                }
+            }
+
+            // Hide feedback box
+            document.getElementById('feedbackBox').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedOption) {
+            if (hasAnsweredCurrent) return; // Prevent multiple clicks
+            hasAnsweredCurrent = true;
+
+            const scenario = scenarios[currentQuestionIdx];
+            const isCorrect = (selectedOption === scenario.answer);
+            answersHistory.push(isCorrect);
+
+            // Audio Feedback
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                streak++;
+                if (streak >= 3) {
+                    score += 5; // Streak bonus!
+                    document.getElementById('streakBadge').classList.remove('hidden');
+                }
+            } else {
+                playSound('incorrect');
+                streak = 0;
+                document.getElementById('streakBadge').classList.add('hidden');
+            }
+
+            updateScoreUI();
+
+            // Style Feedback Buttons
+            const options = ['executive', 'legislative', 'judicial'];
+            options.forEach(opt => {
+                const btn = document.getElementById(`btn-${opt}`);
+                btn.disabled = true; // Disable further clicking
+                btn.classList.remove('hover:-translate-y-2', 'gold-glow-hover', 'cursor-pointer');
+                
+                if (opt === scenario.answer) {
+                    // Correct answer gets green glow
+                    btn.classList.add('correct-glow', 'border-green-500');
+                } else if (opt === selectedOption) {
+                    // Selected wrong answer gets red glow
+                    btn.classList.add('incorrect-glow', 'border-red-500');
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+
+            // Show feedback explain box
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            feedbackBox.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedbackBox.className = "w-full max-w-3xl mx-auto bg-green-950/40 border-2 border-green-500/50 rounded-2xl p-6 transition-all duration-300";
+                feedbackIcon.innerText = "🎉";
+                feedbackIcon.className = "text-4xl p-2 bg-green-500/20 text-green-300 rounded-full";
+                feedbackTitle.innerText = streak >= 3 ? `פיצוח מדהים! רצף של ${streak} הצלחות! 🌟` : "תשובה נכונה מאוד!";
+                feedbackTitle.className = "text-lg font-bold text-green-300 text-right";
+            } else {
+                feedbackBox.className = "w-full max-w-3xl mx-auto bg-red-950/40 border-2 border-red-500/50 rounded-2xl p-6 transition-all duration-300";
+                feedbackIcon.innerText = "🔍";
+                feedbackIcon.className = "text-4xl p-2 bg-red-500/20 text-red-300 rounded-full";
+                feedbackTitle.innerText = "לא מדויק, אבל אל דאגה – לומדים מכך!";
+                feedbackTitle.className = "text-lg font-bold text-red-300 text-right";
+            }
+
+            feedbackText.innerText = scenario.explanation;
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < scenarios.length) {
+                loadQuestion(currentQuestionIdx);
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('streakDisplay').innerText = `${streak} 🔥`;
+        }
+
+        function showEndScreen() {
+            playSound('win');
+            document.getElementById('gameContainer').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+
+            const correctCount = answersHistory.filter(x => x).length;
+            const finalScoreVal = score;
+            
+            document.getElementById('finalScore').innerText = `${finalScoreVal} נק'`;
+            document.getElementById('finalAccuracy').innerText = `${correctCount} מתוך 20`;
+
+            // Calculate rank and feedback based on 20 scenarios
+            let rank = "";
+            let emoji = "🏆";
+            let feedback = "";
+
+            if (correctCount === 20) {
+                rank = "שופט/ת עליון/ה!";
+                emoji = "👑";
+                feedback = "וואו! פשוט מושלם. הוכחתם הבנה מוחלטת בשיטת השלטון בישראל ופתרתם את כל 20 התיקים ללא שום טעות! מגיע לכם מקום כבוד בבית המשפט העליון.";
+            } else if (correctCount >= 16) {
+                rank = "חוקר/ת בכיר/ה 🔍";
+                emoji = "🎖️";
+                feedback = "עבודה מדהימה! פיענחתם כמעט את כל התיקים בהצלחה יתרה. הראיתם שליטה מעולה בהבחנה שבין סמכויות ביצועיות, חקיקה ושפיטה יומיומית.";
+            } else if (correctCount >= 10) {
+                rank = "חוקר/ת מתחיל/ה 🕵️‍♂️";
+                emoji = "📜";
+                feedback = "הישג יפה! הצלחתם לפענח לפחות חצי מהמקרים בצורה נכונה. עכשיו כשאתם מכירים את ההבדלים טוב יותר, אתם בדרך הבטוחה להפוך למקצוענים באזרחות.";
+            } else {
+                rank = "עוזר/ת חוקר/ת 📖";
+                emoji = "💡";
+                feedback = "כל הכבוד על המאמץ! המעברים בין אכיפה, שפיטה וחוקי עזר עירוניים יכולים להיות מבלבלים לפעמים. מומלץ לעבור שוב על המשחק כדי לחדד את המושגים החשובים.";
+            }
+
+            document.getElementById('trophyEmoji').innerText = emoji;
+            document.getElementById('investigatorRank').innerText = rank;
+            document.getElementById('rankFeedbackText').innerText = feedback;
+        }
+
+        function restartGame() {
+            document.getElementById('endScreen').classList.add('hidden');
+            startGame();
+        }
+    </script>
+</body>
+</html>
